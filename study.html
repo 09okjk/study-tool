@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习记录 - 学习记录网站</title>
+    <!-- 可爱字体 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Comfortaa:wght@300;400;500;700&family=Nunito:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- 模块化CSS文件 -->
+    <!--
+        <link rel="stylesheet" href="assets/css/base.css">
+        <link rel="stylesheet" href="assets/css/layout.css">
+        <link rel="stylesheet" href="assets/css/timer.css">
+        <link rel="stylesheet" href="assets/css/records.css">
+        <link rel="stylesheet" href="assets/css/modals.css">
+        <link rel="stylesheet" href="assets/css/components.css">
+    -->
+</head>
+<body>
+    <!-- 浮动粒子效果 -->
+    <div class="floating-particles study-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <div class="study-container">
+        <!-- 页眉导航 -->
+        <header class="study-header">
+            <div class="nav-left">
+                <button class="nav-text" onclick="location.href='study.html'">
+                    <img src="assets/images/icons/study-icon.png" alt="学习图标" class="nav-button-icon">
+                    开始学习叭！
+                </button>
+            </div>
+            <div class="nav-right">
+                <button class="nav-button" onclick="location.href='index.html'">
+                    首页
+                </button>
+            </div>
+        </header>
+
+        <div class="study-main">
+            <!-- 侧边栏信息栏 -->
+            <aside class="sidebar">
+                <div class="sidebar-section active" id="current-study" onclick="showDailyRecords()">
+                    <h3>📖 正在记录</h3>
+                    <div class="current-timer">
+                        <div class="timer-display" id="timer">00:00:00</div>
+                        <div class="timer-controls">
+                            <button class="timer-btn start" id="startBtn" onclick="startTimer()">开始</button>
+                            <button class="timer-btn pause" id="pauseBtn" onclick="pauseTimer()" disabled>暂停</button>
+                            <button class="timer-btn stop" id="stopBtn" onclick="stopTimer()" disabled>结束</button>
+                        </div>
+                        <div class="current-subject">
+                            <input type="text" id="currentSubject" placeholder="当前学习科目..." />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section" id="daily-schedule" onclick="showScheduleView()">
+                    <h3>📅 每日课程表</h3>
+                    <p class="section-description">点击查看基于学习记录生成的个人课程表</p>
+                </div>
+
+                <div class="sidebar-section" id="shared-resources" onclick="showSharedResources()">
+                    <h3>🔗 学习资源链接共享</h3>
+                    <p class="section-description">点击查看和编辑共享的学习资源链接</p>
+                </div>
+
+                <div class="sidebar-section" id="messages">
+                    <h3>💬 留言区</h3>
+                    <div class="message-area">
+                        <textarea id="messageInput" placeholder="写下今天的学习感悟..."></textarea>
+                        <button class="add-message-btn" onclick="addMessage()">添加留言</button>
+                        <button class="view-messages-btn" onclick="showMessagesModal()">查看留言</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 主要内容区 -->
+            <main class="main-content-area">
+                <div class="content-header">
+                    <h2>📝 每日记录</h2>
+                </div>
+
+                <div class="records-container" id="recordsContainer">
+                    <!-- 交互式添加区域 -->
+                    <div class="add-record-area" onclick="addStudyRecord()">
+                        <div class="add-record-icon">
+                            <span class="plus-icon">+</span>
+                        </div>
+                        <div class="add-record-text">点击添加学习记录</div>
+                    </div>
+                </div>
+
+                <!-- 添加记录模态框 -->
+                <div class="modal" id="addRecordModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>添加学习记录</h3>
+                            <span class="close" onclick="closeModal()">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>学习科目：</label>
+                                <input type="text" id="recordSubject" placeholder="请输入学习科目">
+                            </div>
+                            <div class="form-group">
+                                <label>学习时长：</label>
+                                <div class="duration-picker">
+                                    <div class="duration-input">
+                                        <button type="button" class="stepper-btn" onclick="adjustDuration('hours', -1)">-</button>
+                                        <input type="number" id="recordHours" min="0" max="23" value="0" readonly>
+                                        <button type="button" class="stepper-btn" onclick="adjustDuration('hours', 1)">+</button>
+                                        <span class="duration-label">小时</span>
+                                    </div>
+                                    <div class="duration-input">
+                                        <button type="button" class="stepper-btn" onclick="adjustDuration('minutes', -1)">-</button>
+                                        <input type="number" id="recordMinutes" min="0" max="59" value="30" readonly>
+                                        <button type="button" class="stepper-btn" onclick="adjustDuration('minutes', 1)">+</button>
+                                        <span class="duration-label">分钟</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>学习内容：</label>
+                                <textarea id="recordContent" placeholder="请描述学习内容和心得..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="save-btn" onclick="saveRecord()">保存</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 共享学习资源模态框 -->
+                <div class="modal" id="sharedResourcesModal">
+                    <div class="modal-content shared-resources-modal">
+                        <div class="modal-header">
+                            <h3>🔗 学习资源链接共享</h3>
+                            <span class="close" onclick="closeSharedResourcesModal()">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="shared-resources-editor">
+                                <div class="editor-toolbar">
+                                    <button class="toolbar-btn" onclick="formatText('bold')" title="粗体"><b>B</b></button>
+                                    <button class="toolbar-btn" onclick="formatText('italic')" title="斜体"><i>I</i></button>
+                                    <button class="toolbar-btn" onclick="formatText('underline')" title="下划线"><u>U</u></button>
+                                    <button class="toolbar-btn" onclick="insertLink()" title="插入链接">🔗</button>
+                                    <button class="toolbar-btn" onclick="clearContent()" title="清空内容">🗑️</button>
+                                </div>
+                                <div class="editor-content" id="sharedResourcesEditor" contenteditable="true">
+                                    <h4>📚 在线学习资源</h4>
+                                    <p>欢迎大家在这里分享有用的学习资源链接！</p>
+                                    <ul>
+                                        <li><a href="#">示例链接：Khan Academy - 免费在线课程</a></li>
+                                        <li><a href="#">示例链接：Coursera - 大学课程</a></li>
+                                    </ul>
+                                    <h4>🎥 学习视频推荐</h4>
+                                    <p>分享优质的学习视频资源：</p>
+                                    <ul>
+                                        <li><a href="#">示例：3Blue1Brown 数学视频</a></li>
+                                    </ul>
+                                    <h4>📝 练习和工具</h4>
+                                    <p>实用的练习网站和学习工具：</p>
+                                    <ul>
+                                        <li><a href="#">示例：LeetCode 编程练习</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="save-btn" onclick="saveSharedResources()">💾 保存更改</button>
+                                <button class="cancel-btn" onclick="closeSharedResourcesModal()">取消</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 留言查看弹窗 -->
+                <div class="messages-modal" id="messagesModal">
+                    <div class="messages-modal-content">
+                        <div class="messages-header">
+                            <h3>💬 学习留言板</h3>
+                            <button class="close-messages-btn" onclick="closeMessagesModal()">&times;</button>
+                        </div>
+                        <div class="messages-container" id="messagesContainer">
+                            <div class="no-messages" id="noMessages">
+                                <div class="no-messages-icon">💬</div>
+                                <p>还没有留言，快来分享你的学习感悟吧！</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 学习总结弹窗 -->
+                <div class="study-summary-modal" id="studySummaryModal">
+                    <div class="study-summary-modal-content">
+                        <div class="study-summary-header">
+                            <h3>📝 学习内容总结</h3>
+                            <button class="close-summary-btn" onclick="closeSummaryModal()">&times;</button>
+                        </div>
+                        <div class="study-summary-body">
+                            <p class="summary-instruction">请总结一下这段时间的学习内容：</p>
+                            <textarea id="studySummaryInput" placeholder="请输入学习内容总结...如：复习了数学公式，完成了练习题等"></textarea>
+                            <div class="summary-footer">
+                                <button class="save-summary-btn" onclick="saveSummaryAndRecord()">💾 保存并结束</button>
+                                <button class="cancel-summary-btn" onclick="closeSummaryModal()">取消</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 课程表视图 -->
+                <div class="schedule-view" id="scheduleView" style="display: none;">
+                    <div class="schedule-header">
+                        <h2>📅 个人课程表</h2>
+                        <button class="close-schedule-btn" onclick="closeScheduleView()">✕ 关闭</button>
+                    </div>
+                    <div class="schedule-content" id="scheduleContent">
+                        <!-- 课程表内容将通过JavaScript生成 -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

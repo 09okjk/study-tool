@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API 测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #ff9a9e 50%, #c7c7c7 100%);
+            min-height: 100vh;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        textarea, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 学习记录助手 - API 测试</h1>
+        <div id="connectionStatus" class="status warning">正在检查连接...</div>
+        
+        <h2>1. 健康检查</h2>
+        <button onclick="testHealth()">测试健康检查</button>
+        <div id="healthResult" class="result"></div>
+        
+        <h2>2. 共享资源测试</h2>
+        <textarea id="resourceContent" placeholder="输入共享资源内容...">
+<h4>📚 测试学习资源</h4>
+<p>这是一个测试的共享学习资源内容</p>
+<ul>
+    <li><a href="#">测试链接1</a></li>
+    <li><a href="#">测试链接2</a></li>
+</ul>
+        </textarea>
+        <button onclick="saveResource()">保存共享资源</button>
+        <button onclick="loadResource()">加载共享资源</button>
+        <div id="resourceResult" class="result"></div>
+        
+        <h2>3. 留言测试</h2>
+        <input type="text" id="messageInput" placeholder="输入测试留言...">
+        <button onclick="addTestMessage()">添加留言</button>
+        <button onclick="loadMessages()">加载留言</button>
+        <div id="messageResult" class="result"></div>
+        
+        <h2>4. 学习记录测试</h2>
+        <button onclick="addTestRecord()">添加测试记录</button>
+        <button onclick="loadRecords()">加载学习记录</button>
+        <div id="recordResult" class="result"></div>
+        
+        <h2>5. 设置测试</h2>
+        <input type="text" id="settingKey" placeholder="设置键" value="testSetting">
+        <input type="text" id="settingValue" placeholder="设置值" value="testValue">
+        <button onclick="saveSetting()">保存设置</button>
+        <button onclick="loadSetting()">加载设置</button>
+        <div id="settingResult" class="result"></div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script>
+        // 页面加载时检查连接状态
+        document.addEventListener('DOMContentLoaded', async function() {
+            await checkConnection();
+        });
+
+        async function checkConnection() {
+            const statusDiv = document.getElementById('connectionStatus');
+            try {
+                const isHealthy = await studyAPI.healthCheck();
+                if (isHealthy) {
+                    statusDiv.className = 'status success';
+                    statusDiv.textContent = '✅ 后端 API 连接正常';
+                } else {
+                    statusDiv.className = 'status error';
+                    statusDiv.textContent = '❌ 后端 API 连接失败';
+                }
+            } catch (error) {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = '❌ 无法连接到后端 API: ' + error.message;
+            }
+        }
+
+        async function testHealth() {
+            const resultDiv = document.getElementById('healthResult');
+            try {
+                const result = await studyAPI.request('/api/health');
+                resultDiv.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function saveResource() {
+            const content = document.getElementById('resourceContent').value;
+            const resultDiv = document.getElementById('resourceResult');
+            try {
+                const success = await studyAPI.saveSharedResources(content);
+                resultDiv.textContent = success ? '✅ 共享资源保存成功' : '⚠️ 使用本地存储保存';
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function loadResource() {
+            const resultDiv = document.getElementById('resourceResult');
+            try {
+                const content = await studyAPI.getSharedResources();
+                resultDiv.textContent = '加载的内容:\n' + content;
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function addTestMessage() {
+            const message = document.getElementById('messageInput').value;
+            const resultDiv = document.getElementById('messageResult');
+            if (!message.trim()) {
+                resultDiv.textContent = '请输入留言内容';
+                return;
+            }
+            try {
+                const success = await studyAPI.addMessage(message, 'API测试用户');
+                resultDiv.textContent = success ? '✅ 留言添加成功' : '⚠️ 使用本地存储添加';
+                document.getElementById('messageInput').value = '';
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function loadMessages() {
+            const resultDiv = document.getElementById('messageResult');
+            try {
+                const messages = await studyAPI.getMessages();
+                resultDiv.textContent = '留言列表:\n' + JSON.stringify(messages, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function addTestRecord() {
+            const resultDiv = document.getElementById('recordResult');
+            const testRecord = {
+                id: 'test_' + Date.now(),
+                subject: '测试学科',
+                duration: '30分钟',
+                date: new Date().toLocaleDateString('zh-CN'),
+                time: new Date().toLocaleString('zh-CN'),
+                summary: '这是一个API测试记录'
+            };
+            try {
+                const success = await studyAPI.saveStudyRecord(testRecord);
+                resultDiv.textContent = success ? '✅ 学习记录添加成功' : '⚠️ 使用本地存储添加';
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function loadRecords() {
+            const resultDiv = document.getElementById('recordResult');
+            try {
+                const records = await studyAPI.getStudyRecords();
+                resultDiv.textContent = '学习记录:\n' + JSON.stringify(records, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function saveSetting() {
+            const key = document.getElementById('settingKey').value;
+            const value = document.getElementById('settingValue').value;
+            const resultDiv = document.getElementById('settingResult');
+            try {
+                const success = await studyAPI.setSetting(key, value);
+                resultDiv.textContent = success ? '✅ 设置保存成功' : '⚠️ 使用本地存储保存';
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+
+        async function loadSetting() {
+            const key = document.getElementById('settingKey').value;
+            const resultDiv = document.getElementById('settingResult');
+            try {
+                const value = await studyAPI.getSetting(key);
+                resultDiv.textContent = '设置值: ' + (value || '(未设置)');
+            } catch (error) {
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
